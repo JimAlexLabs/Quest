@@ -432,4 +432,18 @@ For support and questions:
 
 ---
 
+## 🚀 Production Launch Checklist
+
+- [ ] Set up domain DNS to VPS
+- [ ] Run deployment script (`deploy/setup.sh`)
+- [ ] Set environment variables from `.env.production`
+- [ ] Run SSL setup script (`deploy/ssl_setup.sh`)
+- [ ] Test backend API at `https://fiberix.com/api/status`
+- [ ] Visit `https://fiberix.com` (frontend)
+- [ ] Connect MikroTik router and apply Winbox script
+- [ ] Test M-Pesa STK push (sandbox)
+- [ ] Upgrade M-Pesa to production credentials
+
+---
+
 **Fiberix** - Professional WiFi Hotspot Management Platform

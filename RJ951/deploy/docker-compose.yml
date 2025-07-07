@@ -4,37 +4,37 @@ services:
     image: postgres:15
     restart: always
     environment:
-      POSTGRES_USER: fiberix
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: fiberix
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
     volumes:
       - fiberix_db_data:/var/lib/postgresql/data
     networks:
       - fiberix_net
 
   backend:
-    build: ../backend
+    build: ./backend
     restart: always
     env_file:
-      - ../.env
+      - .env.production
     depends_on:
       - db
     networks:
       - fiberix_net
-    ports:
-      - "4000:4000"
+    expose:
+      - "4000"
 
   frontend:
-    build: ../frontend
+    build: ./frontend
     restart: always
     env_file:
-      - ../.env
+      - .env.production
     depends_on:
       - backend
     networks:
       - fiberix_net
-    ports:
-      - "3000:80"
+    expose:
+      - "80"
 
 volumes:
   fiberix_db_data:
