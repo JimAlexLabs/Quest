@@ -24,8 +24,8 @@ cp .env.template.production .env.production || true
 sudo docker-compose -f deploy/docker-compose.yml --env-file .env.production up -d --build
 
 # Nginx config
-sudo cp deploy/nginx/nginx.conf /etc/nginx/sites-available/fiberix.com
-sudo ln -sf /etc/nginx/sites-available/fiberix.com /etc/nginx/sites-enabled/fiberix.com
+sudo cp deploy/nginx/nginx.conf /etc/nginx/sites-available/fiberixconnect.com
+sudo ln -sf /etc/nginx/sites-available/fiberixconnect.com /etc/nginx/sites-enabled/fiberixconnect.com
 sudo nginx -t && sudo systemctl reload nginx
 
 echo "Fiberix deployed! Next: run SSL setup (see below)." 
