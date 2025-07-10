@@ -1,0 +1,44 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - fiberix_db_data:/var/lib/postgresql/data
+    networks:
+      - fiberix_net
+
+  backend:
+    build: ./backend
+    restart: always
+    env_file:
+      - .env.production
+    depends_on:
+      - db
+    networks:
+      - fiberix_net
+    expose:
+      - "4000"
+
+  frontend:
+    build: ./frontend
+    restart: always
+    env_file:
+      - .env.production
+    depends_on:
+      - backend
+    networks:
+      - fiberix_net
+    expose:
+      - "80"
+
+volumes:
+  fiberix_db_data:
+
+networks:
+  fiberix_net:
+    driver: bridge
