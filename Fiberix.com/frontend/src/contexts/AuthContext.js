@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import api from '../utils/api.js';
 import PropTypes from 'prop-types';
+import { createContext, useContext, useState, useEffect } from 'react';
+
+import api from '../utils/api.js';
 
 const AuthContext = createContext();
 

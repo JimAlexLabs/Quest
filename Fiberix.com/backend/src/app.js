@@ -11,6 +11,7 @@ import packageRouter from './api/package.js';
 import sessionRouter from './api/session.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import sequelize from './utils/db.js';
+import 'dotenv/config';
 import { User, Tenant, Router, Package, Session, Voucher, Payment, Log } from './models/index.js';
 
 const app = express();

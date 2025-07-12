@@ -1,6 +1,7 @@
+import { WifiIcon, ClockIcon, SignalIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { WifiIcon, ClockIcon, SignalIcon, XMarkIcon } from '@heroicons/react/24/outline';
+
 import api from '../../utils/api.js';
 
 const SessionPage = () => {
@@ -109,7 +110,7 @@ const SessionPage = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500" />
       </div>
     );
   }
@@ -193,7 +194,7 @@ const SessionPage = () => {
                   <div 
                     className="bg-green-600 h-2 rounded-full transition-all duration-300"
                     style={{ width: `${Math.min((dataUsed / session.data_limit) * 100, 100)}%` }}
-                  ></div>
+                   />
                 </div>
               </div>
             )}
@@ -232,7 +233,7 @@ const SessionPage = () => {
           >
             {disconnecting ? (
               <div className="flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
                 Disconnecting...
               </div>
             ) : (

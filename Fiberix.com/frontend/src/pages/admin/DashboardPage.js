@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import api from '../../utils/api.js';
 import {
   WifiIcon,
   CreditCardIcon,
   TicketIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+
+import api from '../../utils/api.js';
 
 const DashboardPage = () => {
   const [stats, setStats] = useState({
@@ -77,7 +78,7 @@ const DashboardPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500" />
       </div>
     );
   }

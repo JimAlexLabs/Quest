@@ -1,6 +1,7 @@
+import { ClockIcon, WifiIcon, CreditCardIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ClockIcon, WifiIcon, CreditCardIcon } from '@heroicons/react/24/outline';
+
 import api from '../../utils/api.js';
 
 const PackageSelectionPage = () => {
@@ -73,7 +74,7 @@ const PackageSelectionPage = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500" />
       </div>
     );
   }

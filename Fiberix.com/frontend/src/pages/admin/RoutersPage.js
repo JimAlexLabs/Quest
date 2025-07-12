@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
-import api from '../../utils/api.js';
 import {
   PlusIcon,
   PencilIcon,
   TrashIcon,
   WifiIcon,
 } from '@heroicons/react/24/outline';
+import { useState, useEffect } from 'react';
+
+import api from '../../utils/api.js';
 
 const RoutersPage = () => {
   const [routers, setRouters] = useState([]);
@@ -97,7 +98,7 @@ const RoutersPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500" />
       </div>
     );
   }

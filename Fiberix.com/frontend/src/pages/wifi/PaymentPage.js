@@ -1,6 +1,7 @@
+import { PhoneIcon, CreditCardIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PhoneIcon, CreditCardIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+
 import api from '../../utils/api.js';
 
 const PaymentPage = () => {
@@ -122,7 +123,7 @@ const PaymentPage = () => {
             <p className="text-sm text-gray-600 mb-4">
               Your M-Pesa payment has been confirmed. Redirecting to your session...
             </p>
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mx-auto"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mx-auto" />
           </div>
         ) : (
           <div className="bg-white shadow rounded-lg p-6">
@@ -193,7 +194,7 @@ const PaymentPage = () => {
                 >
                   {loading ? (
                     <div className="flex items-center">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
                       Processing Payment...
                     </div>
                   ) : (

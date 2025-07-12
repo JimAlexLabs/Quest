@@ -1,6 +1,3 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext.js';
 import {
   HomeIcon,
   WifiIcon,
@@ -11,6 +8,10 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import PropTypes from 'prop-types';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../contexts/AuthContext.js';
 
 const Layout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -99,7 +100,7 @@ className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-g
 >
 <Bars3Icon className="h-6 w-6" />
 </button>
-<div className="flex-1"></div>
+<div className="flex-1" />
 </div>
 </div>
 
