@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WifiIcon, ClockIcon, SignalIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import api from '../../utils/api.js';
@@ -133,7 +133,7 @@ const SessionPage = () => {
             <WifiIcon className="h-8 w-8 text-white" />
           </div>
           <h1 className="mt-6 text-3xl font-extrabold text-gray-900">
-            You're Connected!
+            You&apos;re Connected!
           </h1>
           <p className="mt-2 text-sm text-gray-600">
             Enjoy your internet connection

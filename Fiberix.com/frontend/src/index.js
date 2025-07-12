@@ -5,13 +5,13 @@ import App from './App';
 
 // Error Boundary Component for Production
 class ErrorBoundary extends React.Component {
+  static getDerivedStateFromError(_error) {
+    return { hasError: true };
+  }
+
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null, errorInfo: null };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
@@ -46,7 +46,7 @@ class ErrorBoundary extends React.Component {
             Something went wrong
           </h1>
           <p style={{ color: '#6b7280', marginBottom: '24px', maxWidth: '400px' }}>
-            We're sorry, but something unexpected happened. Please try refreshing the page.
+            We&apos;re sorry, but something unexpected happened. Please try refreshing the page.
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -88,6 +88,10 @@ class ErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
+
+ErrorBoundary.propTypes = {
+  children: require('prop-types').node
+};
 
 // Performance monitoring for production
 const reportWebVitals = (onPerfEntry) => {

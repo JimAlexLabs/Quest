@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../utils/api.js';
+import PropTypes from 'prop-types';
 
 const AuthContext = createContext();
 
@@ -77,4 +78,8 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
+}; 
+
+AuthProvider.propTypes = {
+  children: PropTypes.node
 }; 

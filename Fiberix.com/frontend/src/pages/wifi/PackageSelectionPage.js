@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClockIcon, WifiIcon, CreditCardIcon } from '@heroicons/react/24/outline';
 import api from '../../utils/api.js';
@@ -99,7 +99,10 @@ const PackageSelectionPage = () => {
                   ? 'ring-2 ring-primary-500 transform scale-105'
                   : 'hover:shadow-xl hover:scale-105'
               }`}
+              role="button"
+              tabIndex={0}
               onClick={() => handlePackageSelect(packageData)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handlePackageSelect(packageData); }}
             >
               {selectedPackage?.id === packageData.id && (
                 <div className="absolute -top-2 -right-2 bg-primary-500 text-white rounded-full p-1">

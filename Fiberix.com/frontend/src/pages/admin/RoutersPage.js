@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import {
   PlusIcon,
@@ -190,10 +190,11 @@ const RoutersPage = () => {
               <form onSubmit={handleSubmit}>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="router-name" className="block text-sm font-medium text-gray-700">
                       Name
                     </label>
                     <input
+                      id="router-name"
                       type="text"
                       required
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
@@ -202,10 +203,11 @@ const RoutersPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="router-ip" className="block text-sm font-medium text-gray-700">
                       IP Address
                     </label>
                     <input
+                      id="router-ip"
                       type="text"
                       required
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
@@ -214,10 +216,11 @@ const RoutersPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="router-api-user" className="block text-sm font-medium text-gray-700">
                       API Username
                     </label>
                     <input
+                      id="router-api-user"
                       type="text"
                       required
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
@@ -226,10 +229,11 @@ const RoutersPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="router-api-pass" className="block text-sm font-medium text-gray-700">
                       API Password
                     </label>
                     <input
+                      id="router-api-pass"
                       type="password"
                       required
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
@@ -238,10 +242,11 @@ const RoutersPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="router-site" className="block text-sm font-medium text-gray-700">
                       Site
                     </label>
                     <input
+                      id="router-site"
                       type="text"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.site}

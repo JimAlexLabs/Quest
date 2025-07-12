@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../utils/api.js';
 import {
   PlusIcon,
@@ -194,23 +194,25 @@ const PackagesPage = () => {
               <form onSubmit={handleSubmit}>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-name" className="block text-sm font-medium text-gray-700">
                       Name
                     </label>
                     <input
                       type="text"
                       required
+                      id="package-name"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-type" className="block text-sm font-medium text-gray-700">
                       Type
                     </label>
                     <select
                       required
+                      id="package-type"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value })}
@@ -222,46 +224,50 @@ const PackagesPage = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-price" className="block text-sm font-medium text-gray-700">
                       Price ($)
                     </label>
                     <input
                       type="number"
                       step="0.01"
                       required
+                      id="package-price"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-time-limit" className="block text-sm font-medium text-gray-700">
                       Time Limit (minutes)
                     </label>
                     <input
                       type="number"
+                      id="package-time-limit"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.time_limit}
                       onChange={(e) => setFormData({ ...formData, time_limit: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-data-limit" className="block text-sm font-medium text-gray-700">
                       Data Limit (MB)
                     </label>
                     <input
                       type="number"
+                      id="package-data-limit"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.data_limit}
                       onChange={(e) => setFormData({ ...formData, data_limit: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label htmlFor="package-speed-limit" className="block text-sm font-medium text-gray-700">
                       Speed Limit (kbps)
                     </label>
                     <input
                       type="number"
+                      id="package-speed-limit"
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
                       value={formData.speed_limit}
                       onChange={(e) => setFormData({ ...formData, speed_limit: e.target.value })}

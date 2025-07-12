@@ -28,13 +28,13 @@ const SessionPage = lazy(() => import('./pages/wifi/SessionPage.js'));
 
 // Error Boundary for individual routes
 class RouteErrorBoundary extends React.Component {
+  static getDerivedStateFromError(_error) {
+    return { hasError: true };
+  }
+
   constructor(props) {
     super(props);
     this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError(error) {
-    return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
@@ -66,6 +66,10 @@ class RouteErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
+
+RouteErrorBoundary.propTypes = {
+  children: require('prop-types').node
+};
 
 function App() {
   return (

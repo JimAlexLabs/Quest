@@ -1,4 +1,3 @@
-import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.js';
 
@@ -23,6 +22,11 @@ const ProtectedRoute = ({ children, requiredRoles = [] }) => {
   }
 
   return children;
+};
+
+ProtectedRoute.propTypes = {
+  children: require('prop-types').node,
+  requiredRoles: require('prop-types').array
 };
 
 export default ProtectedRoute; 

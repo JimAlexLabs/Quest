@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WifiIcon } from '@heroicons/react/24/outline';
 
@@ -80,7 +80,7 @@ const WifiLoginPage = () => {
               </button>
             </div>
             <p className="mt-1 text-xs text-gray-500">
-              Click "Auto" to simulate automatic MAC detection
+              Click &quot;Auto&quot; to simulate automatic MAC detection
             </p>
           </div>
 
