@@ -1,0 +1,22 @@
+# Fiberix WiFi Management System - Robots.txt
+
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+# Disallow admin and sensitive areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /health
+Disallow: /wifi/session
+Disallow: /wifi/payment
+
+# Allow public WiFi portal
+Allow: /wifi
+Allow: /wifi/packages
+
+# Sitemap location
+Sitemap: https://your-domain.com/sitemap.xml
+
+# Crawl delay (optional)
+Crawl-delay: 1 

@@ -1,0 +1,1 @@
+(self.webpackChunkfiberix_frontend=self.webpackChunkfiberix_frontend||[]).push([[775],{775:()=>{}}]);
