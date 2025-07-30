@@ -9,6 +9,7 @@ import paymentRouter from './api/payment.js';
 import voucherRouter from './api/voucher.js';
 import packageRouter from './api/package.js';
 import sessionRouter from './api/session.js';
+import dashboardRoutes from './api/dashboard.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import sequelize from './utils/db.js';
 import 'dotenv/config';
@@ -30,6 +31,7 @@ app.use('/api/payment', paymentRouter);
 app.use('/api/vouchers', voucherRouter);
 app.use('/api/packages', packageRouter);
 app.use('/api/sessions', sessionRouter);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Serve React frontend build
 const __filename = fileURLToPath(import.meta.url);
