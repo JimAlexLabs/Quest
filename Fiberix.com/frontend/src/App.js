@@ -1,16 +1,14 @@
-import PropTypes from 'prop-types';
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-
-import Layout from './components/Layout.js';
-import ProtectedRoute from './components/ProtectedRoute.js';
 import { AuthProvider } from './contexts/AuthContext.js';
-
+import ProtectedRoute from './components/ProtectedRoute.js';
+import Layout from './components/Layout.js';
+import PropTypes from 'prop-types';
 
 // Loading component for lazy-loaded pages
 const LoadingSpinner = () => (
   <div className="flex items-center justify-center h-screen">
-    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500" />
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
   </div>
 );
 
@@ -71,7 +69,7 @@ class RouteErrorBoundary extends React.Component {
 }
 
 RouteErrorBoundary.propTypes = {
-  children: PropTypes.node // ✅ Replace this
+  children: PropTypes.elementType
 };
 
 function App() {

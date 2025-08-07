@@ -1,10 +1,8 @@
-import PropTypes from 'prop-types';             
-import React from 'react';                      
+import PropTypes from 'prop-types';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
-
 import './index.css';
 import App from './App';
-
 
 // Error Boundary Component for Production
 class ErrorBoundary extends React.Component {
@@ -93,7 +91,7 @@ class ErrorBoundary extends React.Component {
 }
 
 ErrorBoundary.propTypes = {
-  children: PropTypes.node 
+  children: PropTypes.elementType
 };
 
 // Performance monitoring for production

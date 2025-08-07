@@ -1,5 +1,5 @@
 import { Session, User, Package, Router } from '../models/index.js';
-import { getActiveUsers as fetchActiveUsersFromRouter, disconnectUser } from '../services/mikrotik/index.js';
+import { getActiveUsers as getActiveUsersFromMikrotik, disconnectUser } from '../services/mikrotik/index.js';
 
 export const getSessions = async (req, res) => {
   try {
@@ -143,7 +143,7 @@ export const getActiveUsers = async (req, res) => {
         password: router.api_pass
       });
 
-      const activeUsers = await fetchActiveUsersFromRouter(api);
+      const activeUsers = await getActiveUsersFromMikrotik(api);
       res.json({ activeUsers });
     } catch (error) {
       res.status(500).json({ error: 'Failed to connect to router' });
