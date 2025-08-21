@@ -1,0 +1,903 @@
+// This is your Prisma schema file for MySQL,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// USER MANAGEMENT & AUTHENTICATION
+// =====================================================
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  username          String?   @unique
+  password          String
+  firstName         String?
+  lastName          String?
+  phone             String?
+  role              UserRole  @default(CUSTOMER)
+  isActive          Boolean   @default(true)
+  isEmailVerified   Boolean   @default(false)
+  lastLoginAt       DateTime?
+  passwordResetToken String?
+  passwordResetExpires DateTime?
+  emailVerificationToken String?
+  emailVerificationExpires DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  assignedCustomers Customer[] @relation("AssignedCustomers")
+  createdCustomers  Customer[] @relation("CreatedCustomers")
+  assignedDevices   Device[]
+  assignedSites     NetworkSite[]
+  assignedTickets   Ticket[] @relation("AssignedTickets")
+  createdTickets    Ticket[] @relation("CreatedTickets")
+  assignedTasks     Task[] @relation("AssignedTasks")
+  createdTasks      Task[] @relation("CreatedTasks")
+  processedPayments Payment[] @relation("ProcessedPayments")
+  createdPayments   Payment[] @relation("CreatedPayments")
+  auditLogs         AuditLog[]
+  ticketComments    TicketComment[]
+  taskUpdates       TaskUpdate[]
+  userSessions      UserSession[]
+  permissions       UserPermission[]
+
+  @@map("users")
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions Permission[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  resource    String
+  action      String
+  roles       Role[]
+  users       UserPermission[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("permissions")
+}
+
+model UserPermission {
+  id           String     @id @default(cuid())
+  userId       String
+  permissionId String
+  granted      Boolean    @default(true)
+  grantedAt    DateTime   @default(now())
+  grantedBy    String?
+  expiresAt    DateTime?
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, permissionId])
+  @@map("user_permissions")
+}
+
+// =====================================================
+// CUSTOMER MANAGEMENT
+// =====================================================
+
+model Customer {
+  id                String         @id @default(cuid())
+  customerId        String         @unique
+  companyName       String?
+  contactName       String
+  email             String         @unique
+  phone             String
+  alternatePhone    String?
+  
+  // Address
+  addressLine1      String
+  addressLine2      String?
+  city              String
+  state             String
+  postalCode        String
+  country           String          @default("Kenya")
+  
+  // Business details
+  taxId             String?
+  businessRegistration String?
+  
+  // Service details
+  status            CustomerStatus @default(PENDING)
+  billingCycle      BillingCycle   @default(MONTHLY)
+  paymentMethod     PaymentMethod  @default(MPESA)
+  
+  // Financial
+  creditLimit       Decimal        @default(0) @db.Decimal(10, 2)
+  balance           Decimal        @default(0) @db.Decimal(10, 2)
+  discountPercentage Decimal       @default(0) @db.Decimal(5, 2)
+  
+  // Relationships
+  assignedToId      String?
+  createdById       String?
+  
+  // Timestamps
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  lastPaymentDate   DateTime?
+  serviceStartDate  DateTime?
+  serviceEndDate    DateTime?
+  
+  // Notes
+  notes             String?
+  
+  // Relations
+  assignedTo        User?          @relation("AssignedCustomers", fields: [assignedToId], references: [id])
+  createdBy         User?          @relation("CreatedCustomers", fields: [createdById], references: [id])
+  devices           Device[]
+  invoices          Invoice[]
+  payments          Payment[]
+  tickets           Ticket[]
+  tasks             Task[]
+  leads             Lead[]
+  documents         CustomerDocument[]
+  customerNotes     CustomerNote[]
+  contacts          CustomerContact[]
+
+  @@map("customers")
+}
+
+model CustomerDocument {
+  id          String   @id @default(cuid())
+  customerId  String
+  title       String
+  description String?
+  filePath    String
+  fileType    String
+  fileSize    Int
+  uploadedAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_documents")
+}
+
+model CustomerNote {
+  id        String   @id @default(cuid())
+  customerId String
+  title     String
+  content   String
+  isPrivate Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_notes")
+}
+
+model CustomerContact {
+  id          String   @id @default(cuid())
+  customerId  String
+  name        String
+  email       String?
+  phone       String
+  position    String?
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_contacts")
+}
+
+// =====================================================
+// DEVICE MANAGEMENT
+// =====================================================
+
+model Device {
+  id              String       @id @default(cuid())
+  hostname        String       @unique
+  deviceType      DeviceType   @default(ROUTER)
+  ipAddress       String?
+  macAddress      String?      @unique
+  model           String?
+  serialNumber    String?
+  firmwareVersion String?
+  
+  // Status
+  status          DeviceStatus @default(ONLINE)
+  
+  // Authentication
+  username        String?
+  password        String?
+  
+  // Performance metrics
+  uptime          Int?         @default(0)
+  cpuLoad         Decimal?     @db.Decimal(5, 2)
+  memoryUsage     Decimal?     @db.Decimal(5, 2)
+  temperature     Decimal?     @db.Decimal(5, 2)
+  
+  // Location
+  location        String?
+  coordinates     String?
+  
+  // Relationships
+  customerId      String?
+  siteId          String?
+  assignedToId    String?
+  
+  // Timestamps
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  lastSeenAt      DateTime?
+  
+  // Relations
+  customer        Customer?    @relation(fields: [customerId], references: [id])
+  site            NetworkSite? @relation(fields: [siteId], references: [id])
+  assignedTo      User?        @relation(fields: [assignedToId], references: [id])
+  interfaces      DeviceInterface[]
+  commands        DeviceCommand[]
+  logs            DeviceLog[]
+  tasks           Task[]
+  tickets         Ticket[]
+  provisioningScripts ProvisioningScript[]
+
+  @@map("devices")
+}
+
+model DeviceInterface {
+  id          String   @id @default(cuid())
+  deviceId    String
+  name        String
+  type        String
+  macAddress  String?
+  ipAddress   String?
+  netmask     String?
+  gateway     String?
+  isActive    Boolean  @default(true)
+  speed       Int?
+  duplex      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("device_interfaces")
+}
+
+model DeviceCommand {
+  id          String   @id @default(cuid())
+  deviceId    String
+  command     String
+  result      String?
+  status      CommandStatus @default(PENDING)
+  executedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("device_commands")
+}
+
+model DeviceLog {
+  id        String   @id @default(cuid())
+  deviceId  String
+  level     String
+  message   String
+  timestamp DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("device_logs")
+}
+
+// =====================================================
+// NETWORK INFRASTRUCTURE
+// =====================================================
+
+model NetworkSite {
+  id          String        @id @default(cuid())
+  name        String
+  type        SiteType      @default(TOWER)
+  address     String
+  coordinates String?
+  status      SiteStatus    @default(ACTIVE)
+  parentSiteId String?
+  
+  // Technical details
+  powerSource String?
+  backupPower Boolean       @default(false)
+  securityLevel String?
+  
+  // Relationships
+  assignedToId String?
+  
+  // Timestamps
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  // Relations
+  parentSite  NetworkSite?  @relation("SiteHierarchy", fields: [parentSiteId], references: [id])
+  childSites  NetworkSite[] @relation("SiteHierarchy")
+  assignedTo  User?         @relation(fields: [assignedToId], references: [id])
+  devices     Device[]
+  equipment   SiteEquipment[]
+  maintenance SiteMaintenance[]
+  tasks       Task[]
+
+  @@map("network_sites")
+}
+
+model SiteEquipment {
+  id          String   @id @default(cuid())
+  siteId      String
+  name        String
+  type        String
+  model       String?
+  serialNumber String?
+  status      String   @default("active")
+  location    String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  site NetworkSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("site_equipment")
+}
+
+model SiteMaintenance {
+  id          String   @id @default(cuid())
+  siteId      String
+  title       String
+  description String
+  scheduledAt DateTime
+  completedAt DateTime?
+  status      String   @default("scheduled")
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  site NetworkSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("site_maintenance")
+}
+
+// =====================================================
+// BILLING & PAYMENTS
+// =====================================================
+
+model Tariff {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  price           Decimal  @db.Decimal(10, 2)
+  currency        String   @default("KES")
+  billingCycle    BillingCycle @default(MONTHLY)
+  dataLimit       Int?     // in MB
+  speedLimit      Int?     // in Mbps
+  timeLimit       Int?     // in minutes
+  isActive        Boolean  @default(true)
+  features        Json?    @default("[]")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  invoices Invoice[]
+
+  @@map("tariffs")
+}
+
+model Invoice {
+  id                  String        @id @default(cuid())
+  invoiceNumber       String        @unique
+  invoiceType         InvoiceType   @default(RECURRING)
+  status              InvoiceStatus @default(DRAFT)
+  
+  // Customer and service
+  customerId          String
+  tariffId            String?
+  
+  // Billing period
+  billingPeriodStart  DateTime
+  billingPeriodEnd    DateTime
+  
+  // Amounts
+  subtotal            Decimal       @default(0) @db.Decimal(10, 2)
+  taxAmount           Decimal       @default(0) @db.Decimal(10, 2)
+  discountAmount      Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount         Decimal       @default(0) @db.Decimal(10, 2)
+  paidAmount          Decimal       @default(0) @db.Decimal(10, 2)
+  balanceDue          Decimal       @default(0) @db.Decimal(10, 2)
+  
+  // Dates
+  dueDate             DateTime
+  sentAt              DateTime?
+  paidAt              DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  
+  // Relations
+  customer            Customer      @relation(fields: [customerId], references: [id])
+  tariff              Tariff?       @relation(fields: [tariffId], references: [id])
+  items               InvoiceItem[]
+  payments            Payment[]
+  creditNotes         CreditNote[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  description String
+  quantity    Int      @default(1)
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  totalPrice  Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@map("invoice_items")
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  paymentNumber   String        @unique
+  invoiceId       String
+  customerId      String
+  amount          Decimal       @db.Decimal(10, 2)
+  paymentMethod   PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  
+  // Transaction details
+  transactionId   String?
+  gatewayResponse Json?
+  
+  // Dates
+  paymentDate     DateTime      @default(now())
+  processedAt     DateTime?
+  
+  // Notes
+  notes           String?
+  
+  // Relationships
+  processedById   String?
+  createdById     String?
+  
+  // Relations
+  invoice         Invoice       @relation(fields: [invoiceId], references: [id])
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  processedBy     User?         @relation("ProcessedPayments", fields: [processedById], references: [id])
+  createdBy       User?         @relation("CreatedPayments", fields: [createdById], references: [id])
+
+  @@map("payments")
+}
+
+model CreditNote {
+  id              String   @id @default(cuid())
+  creditNumber    String   @unique
+  invoiceId       String
+  amount          Decimal  @db.Decimal(10, 2)
+  reason          String
+  status          String   @default("active")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id])
+
+  @@map("credit_notes")
+}
+
+// =====================================================
+// SUPPORT & TICKETS
+// =====================================================
+
+model Ticket {
+  id                  String        @id @default(cuid())
+  ticketNumber        String        @unique
+  subject             String
+  description         String
+  category            TicketCategory @default(GENERAL)
+  priority            TicketPriority @default(MEDIUM)
+  status              TicketStatus   @default(OPEN)
+  
+  // Customer and service
+  customerId          String
+  deviceId            String?
+  
+  // Assignment
+  assignedToId        String?
+  createdById         String?
+  
+  // SLA and timing
+  slaDue              DateTime?
+  firstResponseTime   DateTime?
+  resolutionTime      DateTime?
+  
+  // Dates
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  closedAt            DateTime?
+  
+  // Additional fields
+  tags                Json?         @default("[]")
+  internalNotes       String?
+  
+  // Relations
+  customer            Customer      @relation(fields: [customerId], references: [id])
+  device              Device?       @relation(fields: [deviceId], references: [id])
+  assignedTo          User?         @relation("AssignedTickets", fields: [assignedToId], references: [id])
+  createdBy           User?         @relation("CreatedTickets", fields: [createdById], references: [id])
+  comments            TicketComment[]
+  tasks               Task[]
+
+  @@map("tickets")
+}
+
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  content   String
+  isInternal Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@map("ticket_comments")
+}
+
+model Task {
+  id                  String      @id @default(cuid())
+  title               String
+  description         String
+  taskType            TaskType    @default(OTHER)
+  priority            TaskPriority @default(MEDIUM)
+  status              TaskStatus  @default(PENDING)
+  
+  // Assignment
+  assignedToId        String?
+  createdById         String?
+  
+  // Related entities
+  customerId          String?
+  deviceId            String?
+  siteId              String?
+  ticketId            String?
+  
+  // Scheduling
+  dueDate             DateTime
+  estimatedDuration   Int?        // in hours
+  actualDuration      Int?        // in hours
+  
+  // Location
+  location            String?
+  coordinates         String?
+  
+  // Progress
+  progressPercentage  Int         @default(0)
+  
+  // Dates
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  startedAt           DateTime?
+  completedAt         DateTime?
+  
+  // Additional fields
+  notes               String?
+  materialsRequired   Json?       @default("[]")
+  safetyRequirements  String?
+  
+  // Relations
+  assignedTo          User?       @relation("AssignedTasks", fields: [assignedToId], references: [id])
+  createdBy           User?       @relation("CreatedTasks", fields: [createdById], references: [id])
+  customer            Customer?   @relation(fields: [customerId], references: [id])
+  device              Device?     @relation(fields: [deviceId], references: [id])
+  site                NetworkSite? @relation(fields: [siteId], references: [id])
+  ticket              Ticket?     @relation(fields: [ticketId], references: [id])
+  updates             TaskUpdate[]
+
+  @@map("tasks")
+}
+
+model TaskUpdate {
+  id        String   @id @default(cuid())
+  taskId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id])
+
+  @@map("task_updates")
+}
+
+// =====================================================
+// INVENTORY MANAGEMENT
+// =====================================================
+
+model InventoryItem {
+  id              String   @id @default(cuid())
+  name            String
+  sku             String   @unique
+  description     String?
+  category        String
+  unit            String
+  quantity        Int      @default(0)
+  minQuantity     Int      @default(0)
+  maxQuantity     Int?
+  unitPrice       Decimal  @db.Decimal(10, 2)
+  supplierId      String?
+  location        String?
+  status          String   @default("active")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  supplier InventorySupplier? @relation(fields: [supplierId], references: [id])
+
+  @@map("inventory_items")
+}
+
+model InventorySupplier {
+  id          String   @id @default(cuid())
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  address     String?
+  website     String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items InventoryItem[]
+
+  @@map("inventory_suppliers")
+}
+
+// =====================================================
+// PROVISIONING
+// =====================================================
+
+model ProvisioningScript {
+  id          String   @id @default(cuid())
+  deviceId    String
+  scriptType  String
+  content     String
+  status      String   @default("pending")
+  executedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("provisioning_scripts")
+}
+
+// =====================================================
+// LEADS MANAGEMENT
+// =====================================================
+
+model Lead {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  phone       String
+  company     String?
+  source      String?
+  status      String   @default("new")
+  notes       String?
+  customerId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  @@map("leads")
+}
+
+// =====================================================
+// AUDIT & ANALYTICS
+// =====================================================
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  action       String
+  resourceType String
+  resourceId   String
+  details      String?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+// =====================================================
+// ENUMS
+// =====================================================
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  TECHNICIAN
+  CUSTOMER_SERVICE
+  CUSTOMER
+}
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING
+  CANCELLED
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+}
+
+enum PaymentMethod {
+  MPESA
+  BANK_TRANSFER
+  CASH
+  CARD
+  PAYPAL
+  STRIPE
+}
+
+enum DeviceType {
+  ROUTER
+  SWITCH
+  ACCESS_POINT
+  CPE
+  OTHER
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  PROVISIONING
+  MAINTENANCE
+  SUSPENDED
+}
+
+enum CommandStatus {
+  PENDING
+  EXECUTING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum SiteType {
+  TOWER
+  BUILDING
+  CABINET
+  POP
+  OTHER
+}
+
+enum SiteStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+  DECOMMISSIONED
+}
+
+enum InvoiceType {
+  RECURRING
+  ONE_TIME
+  ADJUSTMENT
+  CREDIT_NOTE
+  DEBIT_NOTE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  UNPAID
+  OVERDUE
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum TicketCategory {
+  TECHNICAL
+  BILLING
+  SERVICE_REQUEST
+  COMPLAINT
+  FEATURE_REQUEST
+  GENERAL
+  NETWORK
+  EQUIPMENT
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CUSTOMER
+  WAITING_THIRD_PARTY
+  RESOLVED
+  CLOSED
+  CANCELLED
+}
+
+enum TaskType {
+  INSTALLATION
+  MAINTENANCE
+  REPAIR
+  UPGRADE
+  INSPECTION
+  CUSTOMER_VISIT
+  NETWORK_SURVEY
+  OTHER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  ON_HOLD
+} 
